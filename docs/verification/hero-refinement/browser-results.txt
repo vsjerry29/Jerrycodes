@@ -1,0 +1,15 @@
+
+> jerrycodes@1.0.0 verify
+> node scripts/verify.mjs
+
+1920x1080: layout passed
+1900x908: layout passed
+1440x900: layout passed
+1366x768: layout passed
+1280x800: layout passed
+1024x768: layout passed
+768x1024: layout passed
+430x932: layout passed
+390x844: layout passed
+360x800: layout passed
+Keyboard menu, scroll reversal, ten project routes, and enquiry validation passed.

@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Auroville — A Place Still Becoming",
+    "description": "An immersive interactive website blending hand-drawn illustrations, bold editorial typography, cinematic scroll animations, and an interactive atlas to explore Auroville through visual storytelling.",
+    "url": "https://auroville-teal.vercel.app/"
+  },
+  {
+    "name": "A Day on Earth",
+    "description": "An immersive digital experience exploring Earth's 24-hour cycle through cinematic landscapes, scroll-driven storytelling, dynamic day-to-night transitions, and an interactive timeline.",
+    "url": "https://24hours-dawn.vercel.app/"
+  },
+  {
+    "name": "Auro Perfect Vision",
+    "description": "A modern eye wellness and therapy booking platform featuring holistic vision care programmes, personalized therapy sessions, retreats, and a seamless online appointment experience.",
+    "url": "https://auroperfectvision.com/"
+  },
+  {
+    "name": "IRIS",
+    "description": "An immersive iris photography website featuring detailed 3D visuals, interactive animations, cinematic transitions, and a premium user experience.",
+    "url": "https://irisique.vercel.app/"
+  },
+  {
+    "name": "PSalt Studios",
+    "description": "A creative studio website built around its work, services, and visual identity with a responsive layout.",
+    "url": "https://psaltstudios.com/"
+  },
+  {
+    "name": "Little Orbit",
+    "description": "An immersive 3D plush toy website featuring interactive characters, real-time customization, playful animations, and a dreamy cosmic experience.",
+    "url": "https://little-orbit-liart.vercel.app/"
+  },
+  {
+    "name": "Duffy Boats",
+    "description": "A responsive website focused on presenting the brand, boats, products, and information through a visual web experience.",
+    "url": "https://duffyboats.com/"
+  },
+  {
+    "name": "Mother Glory",
+    "description": "A React-based website with a modern interface and responsive layouts designed around the brand and its content.",
+    "url": "https://www.motherglory.com/"
+  },
+  {
+    "name": "Patel Public School",
+    "description": "A school website built to present the institution, academics, facilities, activities, and admission information.",
+    "url": "https://patelpublicschool.com/"
+  },
+  {
+    "name": "Red Key Realtors",
+    "description": "A real estate website designed to present properties and company information through a structured and responsive interface.",
+    "url": "https://www.redkeyrealtors.com/"
+  }
+]

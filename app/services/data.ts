@@ -1,0 +1,42 @@
+export const services = [
+  {
+    slug: "creative-web-design",
+    title: "Creative web design",
+    description: "Art direction and interface design for sites with a distinct visual identity.",
+    project: "auroville",
+    capabilities: ["Editorial layouts and typographic systems", "Responsive interface design", "Interactive prototypes"],
+    process: ["Gather references and define what the site needs to communicate.", "Prototype the key screens and interactions.", "Refine layout, typography, and image direction across breakpoints."],
+  },
+  {
+    slug: "web-development",
+    title: "Web development",
+    description: "Responsive production websites built around the content and the people editing it.",
+    project: "psalt-studios",
+    capabilities: ["Next.js and React development", "WordPress development", "Performance and technical SEO"],
+    process: ["Agree on content structure, routes, and integrations.", "Build reusable components and connect content.", "Test keyboard access, device layouts, and production deployment."],
+  },
+  {
+    slug: "immersive-3d",
+    title: "Immersive 3D experiences",
+    description: "Interactive scenes, scroll choreography, and visual storytelling for the web.",
+    project: "iris",
+    capabilities: ["GSAP and ScrollTrigger", "Three.js and WebGL scenes", "Reduced-motion adaptations"],
+    process: ["Storyboard what the visitor needs to see and control.", "Prototype the scene, camera, and interaction timing.", "Tune textures, frame rate, and fallback states on real devices."],
+  },
+  {
+    slug: "e-commerce-development",
+    title: "E-commerce development",
+    description: "Storefronts that give products room to be understood, explored, and bought.",
+    project: "little-orbit",
+    capabilities: ["Product discovery and responsive catalogues", "Storefront and checkout integration", "Commerce content and merchandising"],
+    process: ["Map the catalogue and identify common buying journeys.", "Build the product templates and connect the commerce platform.", "Test the complete purchase flow and hand over the merchandising tools."],
+  },
+  {
+    slug: "custom-web-applications",
+    title: "Custom web applications",
+    description: "Web applications for tasks such as bookings, enquiries, and managing content.",
+    project: "auro-perfect-vision",
+    capabilities: ["Appointment and enquiry flows", "Content management", "Site optimization"],
+    process: ["Map the key user journeys and business requirements.", "Connect the chosen services and validate real form states.", "Verify the workflow and hand over the site."],
+  },
+] as const;

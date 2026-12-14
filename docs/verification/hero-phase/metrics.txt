@@ -1,0 +1,7 @@
+1920 {"title":[609.200927734375,284.59375,701.59814453125,129],"font":"118.656px","weight":"900","center":960,"overflow":0,"visible":9,"allPanels":9}
+1366 {"title":[433.424560546875,202.359375,499.13702392578125,92],"font":"84.4188px","weight":"900","center":682.9921875,"overflow":0,"visible":9,"allPanels":9}
+1440 {"title":[456.8937683105469,238,526.2125244140625,97],"font":"88.992px","weight":"900","center":719.9921875,"overflow":0,"visible":9,"allPanels":9}
+1024 {"title":[236.453125,233.078125,551.0625,90],"font":"82.944px","weight":"900","center":512,"overflow":0,"visible":9,"allPanels":9}
+390 {"title":[65.4375,268.078125,259.125,42],"font":"39px","weight":"900","center":195,"overflow":0,"visible":7,"allPanels":9}
+768 {"title":[177.359375,313.4375,413.265625,68],"font":"62.208px","weight":"900","center":384,"overflow":0,"visible":9,"allPanels":9}
+1900 {"title":[602.8305053710938,238.15625,694.3251342773438,128],"font":"117.42px","weight":"900","center":949.9921875,"overflow":0,"visible":9,"allPanels":9}

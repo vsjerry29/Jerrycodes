@@ -1,0 +1,169 @@
+.spatial-hero {
+  --spatial-ground: #0e0e0e;
+  position: relative;
+  isolation: isolate;
+  height: max(39rem, 100svh);
+  overflow: clip;
+  background: var(--spatial-ground);
+  color: #fffffc;
+}
+
+.spatial-copy {
+  position: absolute;
+  z-index: 2;
+  top: 35%;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: min(88%, 60rem);
+  text-align: center;
+}
+.spatial-copy h1 {
+  font-family: var(--font-spatial), sans-serif;
+  font-size: clamp(2.15rem, 6vw, 7.25rem);
+  font-weight: 900;
+  line-height: .98;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+}
+.spatial-copy p {
+  max-width: 49ch;
+  margin: clamp(1.4rem, 2.45vw, 3.3rem) auto 0;
+  color: #ababaa;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(.95rem, .77rem + .51vw, 1.43rem);
+  line-height: 1.5;
+}
+.spatial-dust {
+  position: absolute;
+  width: min(69%, 75rem);
+  height: 68%;
+  top: 13%;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.spatial-field {
+  position: absolute;
+  inset: 0;
+  perspective: 1250px;
+  pointer-events: none;
+}
+.spatial-field::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 25%;
+  z-index: 1;
+  background: linear-gradient(transparent, var(--spatial-ground) 87%, var(--ink));
+}
+.spatial-panel {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  transform: translateZ(var(--depth)) rotateZ(var(--tilt));
+  transform-style: preserve-3d;
+}
+.spatial-pointer { position: absolute; inset: 0; transform-style: preserve-3d; }
+.spatial-image {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: clamp(.55rem, 1.05vw, 1.45rem);
+  box-shadow: 0 9px 23px #0006;
+  background: #151515;
+}
+.spatial-image::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #f0f0f020; }
+.spatial-image img { object-fit: cover; object-position: var(--crop, 50% 50%); }
+.spatial-panel:is(.spatial-panel--lens, .spatial-panel--torus, .spatial-panel--seawall) .spatial-image {
+  mask-image: linear-gradient(#000 54%, #000b 78%, transparent 100%);
+}
+.spatial-panel--optics { --x: 7.8%; --y: 12%; --w: 16.8%; --h: 19%; --tilt: 9deg; }
+.spatial-panel--shaft { --x: 29.2%; --y: 8.2%; --w: 6.2%; --h: 16.4%; --tilt: -5deg; }
+.spatial-panel--fluted { --x: 49.5%; --y: 9.7%; --w: 9.1%; --h: 21.7%; --tilt: 4deg; }
+.spatial-panel--fluted .spatial-image { mask-image: linear-gradient(#000 84%, #000b 95%, transparent); }
+.spatial-panel--ramps { --x: 74.6%; --y: 9.8%; --w: 17.4%; --h: 21%; --tilt: -8deg; --crop: 63% 51%; }
+.spatial-panel--brass { --x: 9.1%; --y: 44.6%; --w: 8.3%; --h: 14.9%; --tilt: -10deg; }
+.spatial-panel--acetate { --x: 76.5%; --y: 43%; --w: 14%; --h: 18%; --tilt: 4deg; }
+.spatial-panel--lens { --x: 13%; --y: 70%; --w: 9.1%; --h: 23%; --tilt: -7deg; }
+.spatial-panel--torus { --x: 44%; --y: 72%; --w: 8.1%; --h: 18%; --tilt: 7deg; }
+.spatial-panel--seawall { --x: 69.5%; --y: 69%; --w: 19%; --h: 23%; --tilt: 6deg; }
+
+.site-header--spatial {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  padding: 1rem clamp(1rem, 2.11vw, 2.6rem);
+  border-bottom: 0;
+  color: #fffffc;
+}
+.site-header--spatial .brand { color: inherit; }
+.spatial-monogram { width: clamp(2.35rem, 2.7vw, 3.2rem); height: auto; overflow: visible; }
+.site-header--spatial .brand { min-width: 44px; }
+.site-header--spatial .menu-toggle { color: inherit; font-size: clamp(1rem, 1.25vw, 1.6rem); text-shadow: 0 1px 7px #080a07; }
+.site-header--spatial .menu-toggle span { color: #d0d5ca; }
+.site-header--spatial .menu-toggle:hover { color: #c3cabd; }
+.spatial-contact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  width: clamp(9.25rem, 13.4vw, 16.25rem);
+  min-height: clamp(2.75rem, 3.58vw, 4.3rem);
+  padding: .35rem .65rem;
+  border: 1px solid #ffffff36;
+  border-radius: 100vmax;
+  background-color: #15151552;
+  background-image: linear-gradient(142deg, #ffffff25 0%, #ffffff05 42%, #ffffff00 63%, #ffffff17 100%);
+  box-shadow: inset 0 1px 0 #ffffff39, inset 0 -1px 0 #ffffff12, 0 8px 24px #0004;
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  text-shadow: 0 1px 5px #000c;
+  font-size: clamp(.68rem, .54rem + .42vw, 1.1rem);
+  font-weight: 660;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  text-align: center;
+  line-height: 1.15;
+  white-space: nowrap;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+.spatial-contact:hover { background-color: #424242b5; border-color: #ffffff54; }
+.spatial-contact:active { transform: scale(.97); }
+.site-header--spatial .site-menu { background: #1b211b; }
+
+@media (max-width: 1024px) {
+  .spatial-copy { top: 35%; }
+  .spatial-copy h1 { font-size: clamp(2.5rem, 7.3vw, 5rem); }
+  .spatial-panel--optics { --x: 5%; --y: 15%; --h: 14%; --w: 22%; }
+  .spatial-panel--shaft { --y: 8%; --h: 14%; --x: 31%; --w: 8.5%; }
+  .spatial-panel--fluted { --y: 11%; --h: 19%; --x: 51%; --w: 13%; }
+  .spatial-panel--ramps { --y: 16%; --h: 14%; --x: 74%; --w: 21%; }
+  .spatial-panel--brass { --y: 50%; --h: 12%; }
+  .spatial-panel--acetate { --x: 78%; --y: 52%; --h: 15%; --w: 16%; }
+  .spatial-panel--lens { --y: 65%; --h: 21%; --x: 15%; --w: 12%; }
+  .spatial-panel--torus { --y: 77%; --h: 14%; }
+  .spatial-panel--seawall { --y: 72%; --h: 17%; }
+}
+
+@media (max-width: 680px) {
+  .spatial-hero { height: max(41rem, 100svh); }
+  .spatial-copy { width: 94%; top: 35%; }
+  .spatial-copy h1 { font-size: clamp(1.85rem, 8.6vw, 3.5rem); }
+  .spatial-copy p { max-width: 29ch; font-size: clamp(.91rem, 3.85vw, 1.1rem); }
+  .spatial-copy-break { display: none; }
+  .spatial-dust { width: 93%; }
+  .spatial-panel--optics { --x: 5%; --y: 18%; --w: 32%; --h: 12%; }
+  .spatial-panel--shaft { --x: 42%; --y: 13%; --w: 13%; --h: 13%; }
+  .spatial-panel--fluted { --x: 72%; --y: 15%; --w: 19%; --h: 16%; }
+  .spatial-panel--ramps, .spatial-panel--brass { display: none; }
+  .spatial-panel--acetate { --x: 69%; --y: 59%; --w: 26%; --h: 12%; }
+  .spatial-panel--lens { --x: 7%; --y: 58%; --w: 20%; --h: 18%; }
+  .spatial-panel--torus { --x: 36%; --y: 72%; --w: 20%; --h: 14%; }
+  .spatial-panel--seawall { --x: 63%; --y: 78%; --w: 31%; --h: 14%; }
+  .site-header--spatial { padding-inline: .85rem; }
+  .site-header--spatial .brand { font-size: .92rem; }
+  .spatial-contact { width: auto; padding-inline: .68rem; letter-spacing: .04em; }
+}
