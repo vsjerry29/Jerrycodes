@@ -8,7 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Arrow } from "./controls";
 import type { Project } from "../projects";
 
-const mobileWidth = "(max-width: 740px)";
+const reelWidth = "(max-width: 1024px)";
 const desktopCaptures = new Map<string, Promise<void>>();
 
 function capturePath(project: Project, mode: "desktop" | "mobile") {
@@ -32,54 +32,154 @@ function decodeCapture(src: string) {
 }
 
 function ProjectReel({ projects }: { projects: Project[] }) {
-  const reel = useRef<HTMLOListElement>(null);
+  const reel = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const ruler = useRef<HTMLSpanElement>(null);
+  const count = useRef<HTMLSpanElement>(null);
+  const name = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const list = reel.current;
-    if (!list) return;
+    const track = reel.current;
+    const sticky = stage.current;
+    const progressLine = ruler.current;
+    const statusCount = count.current;
+    const statusName = name.current;
+    if (!track || !sticky || !progressLine || !statusCount || !statusName) return;
     gsap.registerPlugin(ScrollTrigger);
-    const motion = gsap.matchMedia(list);
+    const motion = gsap.matchMedia(track);
 
-    motion.add(`${mobileWidth} and (prefers-reduced-motion: no-preference)`, () => {
-      for (const item of list.querySelectorAll(".selected-mobile-entry")) {
-        const media = item.querySelector(".selected-mobile-media");
-        const image = media?.querySelector("img");
-        const title = item.querySelector("h3 span");
-        if (!media || !image || !title) continue;
+    motion.add(`${reelWidth} and (prefers-reduced-motion: no-preference)`, () => {
+      const layers = gsap.utils.toArray<HTMLElement>(".selected-mobile-media", track);
+      const captions = gsap.utils.toArray<HTMLElement>(".selected-mobile-caption", track);
+      const titles = captions.map((caption) => caption.querySelector<HTMLSpanElement>("h3 span")!);
+      const frames = layers.map((layer) => layer.querySelector("picture")!);
+      const images = frames.map((frame) => frame.querySelector("img")!);
+      const legCount = layers.length - 1;
+      if (legCount < 1) return;
 
-        const reveal = gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: { trigger: media, start: "top 98%", end: "top 67%", scrub: true },
-        });
-        reveal.fromTo(media, { clipPath: "inset(14% 0 0)" }, { clipPath: "inset(0% 0 0)" }, 0);
-        reveal.fromTo(image, { scale: 1.04, yPercent: -1.2 }, { scale: 1, yPercent: 0 }, 0);
-        gsap.fromTo(title, { yPercent: 34 }, {
-          yPercent: 0, ease: "none",
-          scrollTrigger: { trigger: title.parentElement, start: "top 100%", end: "top 89%", scrub: true },
-        });
+      const clock = { position: 0 };
+      let visible: number[] = [];
+      let active = -1;
+      track.dataset.animated = "";
+      track.style.setProperty("--reel-legs", String(legCount));
+
+      function draw() {
+        const boundary = Math.round(clock.position);
+        const position = Math.abs(boundary - clock.position) < .005 ? boundary : clock.position;
+        const outgoing = Math.floor(position);
+        const incoming = Math.min(outgoing + 1, legCount);
+        const step = position - outgoing;
+        const layered = step > 0 && incoming !== outgoing;
+        const shown = layered ? [outgoing, incoming] : [outgoing];
+
+        for (const index of visible) {
+          if (!shown.includes(index)) delete layers[index].dataset.layer;
+        }
+        visible = shown;
+        const back = layers[outgoing];
+        back.dataset.layer = "back";
+        const depth = layered ? Math.sin(step * Math.PI / 2) : 0;
+        frames[outgoing].style.transform = `translate3d(0, ${-30 * depth}px, 0) scale(${1 - .07 * depth})`;
+        frames[outgoing].style.opacity = String(1 - .40 * depth);
+        frames[outgoing].style.filter = depth ? `blur(${4.25 * depth}px)` : "";
+
+        if (layered) {
+          const front = layers[incoming];
+          const travel = step * step * (3 - 2 * step);
+          front.dataset.layer = "front";
+          frames[incoming].style.transform = `translate3d(0, ${102 * (1 - travel)}%, 0) scale(${.96 + .04 * travel})`;
+          frames[incoming].style.opacity = "1";
+          frames[incoming].style.filter = "";
+        }
+
+        const handoff = .56;
+        const current = step < handoff ? outgoing : incoming;
+        if (current !== active) {
+          if (active >= 0) {
+            captions[active].inert = true;
+            delete captions[active].dataset.active;
+          }
+          active = current;
+          captions[active].inert = false;
+          captions[active].dataset.active = "";
+          statusCount!.textContent = String(active + 1).padStart(2, "0");
+          statusName!.textContent = titles[active].textContent;
+          for (const image of images.slice(Math.max(0, active - 1), active + 3)) image.loading = "eager";
+        }
+
+        const mask = Math.max(0, 1 - Math.abs(step - handoff) / .12);
+        titles[active].style.transform = `translateY(${mask * (step < handoff ? -26 : 26)}%)`;
+        progressLine!.style.transform = `scaleX(${clock.position / legCount})`;
       }
+
+      const warm = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        for (const image of images) image.loading = "eager";
+        warm.disconnect();
+      }, {
+        rootMargin: "180px 0px",
+      });
+      warm.observe(track);
+      draw();
+      gsap.to(clock, {
+        position: legCount,
+        ease: "none",
+        onUpdate: draw,
+        scrollTrigger: {
+          trigger: track,
+          start: "top top",
+          end: () => `+=${track.offsetHeight - sticky.offsetHeight}`,
+          scrub: .45,
+        },
+      });
+
+      return () => {
+        warm.disconnect();
+        delete track.dataset.animated;
+        track.style.removeProperty("--reel-legs");
+        for (const [index, layer] of layers.entries()) {
+          delete layer.dataset.layer;
+          frames[index].removeAttribute("style");
+          captions[index].inert = false;
+          delete captions[index].dataset.active;
+          titles[index].style.removeProperty("transform");
+        }
+        progressLine.style.removeProperty("transform");
+      };
     });
 
     return () => motion.revert();
   }, []);
 
-  return <ol className="selected-mobile" ref={reel}>
-    {projects.map((project) => {
-      const [title] = project.name.split(" — ");
-      const fallback = project.slug === "auro-perfect-vision";
-      return <li className="selected-mobile-entry" key={project.slug}>
-        <div className="selected-mobile-media">
-          <Image src={capturePath(project, "mobile")} alt="" unoptimized loading="lazy" decoding="async"
-            width={fallback ? 780 : 860} height={fallback ? 1688 : 1640} />
-        </div>
-        <div className="selected-mobile-caption">
-          <h3><span>{title}</span></h3>
-          <Link href={`/work/${project.slug}`} className="selected-action"
-            aria-label={`View ${project.name}`}><span>View</span><Arrow direction="right" /></Link>
-        </div>
-      </li>;
-    })}
-  </ol>;
+  return <div className="selected-reel" ref={reel}>
+    <div className="selected-reel-stage" ref={stage}>
+      <div className="selected-reel-status" aria-hidden="true">
+        <p><span ref={count}>01</span> / {String(projects.length).padStart(2, "0")} — <span ref={name}>{projects[0]?.name.split(" — ")[0]}</span></p>
+        <div className="selected-reel-rule"><span ref={ruler} /></div>
+      </div>
+      <ol className="selected-mobile" role="list">
+        {projects.map((project) => {
+          const [title] = project.name.split(" — ");
+          const portraitOnly = project.slug === "auro-perfect-vision";
+          return <li className="selected-mobile-entry" key={project.slug}>
+            <div className="selected-mobile-media">
+              <picture className={portraitOnly ? "selected-portrait-capture" : undefined}>
+                {!portraitOnly && <source media="(min-width: 650px)" srcSet={`/work/selected/${project.slug}-tablet.webp`}
+                  width={1100} height={1261} />}
+                <Image src={capturePath(project, "mobile")} alt="" unoptimized loading="lazy" decoding="async"
+                  width={portraitOnly ? 780 : 860} height={portraitOnly ? 1688 : 1640} />
+              </picture>
+            </div>
+            <div className="selected-mobile-caption">
+              <h3><span>{title}</span></h3>
+              <Link href={`/work/${project.slug}`} className="selected-action"
+                aria-label={`View project: ${project.name}`}><span>View project</span><Arrow direction="right" /></Link>
+            </div>
+          </li>;
+        })}
+      </ol>
+    </div>
+  </div>;
 }
 
 export function SelectedWorks({ projects }: { projects: Project[] }) {
@@ -92,7 +192,7 @@ export function SelectedWorks({ projects }: { projects: Project[] }) {
   useEffect(() => () => { request.current += 1; }, []);
 
   useEffect(() => {
-    if (window.matchMedia(mobileWidth).matches) return;
+    if (window.matchMedia(reelWidth).matches) return;
     const timer = window.setTimeout(() => {
       const neighbors = [projects[active - 1], projects[active + 1]];
       for (const item of neighbors) if (item) void decodeCapture(capturePath(item, "desktop")).catch(() => {});

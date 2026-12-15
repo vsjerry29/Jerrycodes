@@ -12,7 +12,7 @@ export function Footer({ showInvite = true }: { showInvite?: boolean }) {
           </nav>
           {showInvite && <Action href="/contact">Start a project</Action>}
         </div>
-        <Link href="/" className="edition-footer-word" aria-label="JerryCodes home"><span className="jc-mark" aria-hidden="true" />JerryCodes</Link>
+        <Link href="/" className="edition-footer-word" aria-label="JerryCodes home">JerryCodes</Link>
         <div className="edition-footer-meta">
           <small>© {new Date().getFullYear()} JerryCodes</small>
           <nav aria-label="Privacy and social links">
