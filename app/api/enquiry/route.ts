@@ -1,10 +1,9 @@
 import { createHash } from "node:crypto";
-import { email as recipient } from "../../projects";
 
 const limit = 4;
 const windowSeconds = 900;
 const incrementWithExpiry = "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]); end; return n";
-const unavailable = "Online enquiries are currently unavailable. Please use the email link.";
+const unavailable = "Online enquiries are currently unavailable. Please try again later.";
 
 function response(message: string, status: number) {
   return Response.json({ message }, { status });
@@ -55,8 +54,8 @@ export async function POST(request: Request) {
     (phone && !/^[+0-9 ().-]{6,35}$/.test(phone)) || description.length < 20 || description.length > 2500 ||
     !/^[0-9a-f-]{36}$/i.test(id)) return response("Check your name, email address, phone number, and project description.", 422);
 
-  const { RESEND_API_KEY, ENQUIRY_FROM, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN } = process.env;
-  if (!RESEND_API_KEY || !ENQUIRY_FROM || !UPSTASH_REDIS_REST_URL || !UPSTASH_REDIS_REST_TOKEN) return response(unavailable, 503);
+  const { RESEND_API_KEY, ENQUIRY_FROM, ENQUIRY_TO, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN } = process.env;
+  if (!RESEND_API_KEY || !ENQUIRY_FROM || !ENQUIRY_TO || !UPSTASH_REDIS_REST_URL || !UPSTASH_REDIS_REST_TOKEN) return response(unavailable, 503);
 
   const ip = request.headers.get("x-vercel-forwarded-for") || request.headers.get("x-real-ip") || "unknown";
   const bucket = createHash("sha256").update(ip).digest("hex");
@@ -69,7 +68,7 @@ export async function POST(request: Request) {
     });
     const parsed = await rate.json();
     if (!rate.ok || typeof parsed.result !== "number") return response(unavailable, 503);
-    if (parsed.result > limit) return response("Too many enquiries. Try again in 15 minutes or email the studio directly.", 429);
+    if (parsed.result > limit) return response("Too many enquiries. Please try again in 15 minutes.", 429);
 
     const delivery = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -80,14 +79,14 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         from: ENQUIRY_FROM,
-        to: [recipient],
+        to: [ENQUIRY_TO],
         reply_to: email,
         subject: "New JerryCodes enquiry",
         text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone || "Not supplied"}\n\n${description}`,
       }),
       signal: AbortSignal.timeout(8000),
     });
-    if (!delivery.ok) return response("Your message could not be sent. Try again or use the email link.", 502);
+    if (!delivery.ok) return response("We couldn’t deliver your enquiry. Please try again.", 502);
     return response("Your enquiry was sent.", 200);
   } catch {
     return response(unavailable, 503);

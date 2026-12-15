@@ -6,7 +6,7 @@ export default function NotFound() {
     <main id="main" tabIndex={-1} className="edition-missing edition-paper">
       <div className="frame">
         <h1 className="edition-display">Page unavailable</h1>
-        <Action href="/work" direction="right">Browse the work</Action>
+        <div><p>The page may have moved or been removed.</p><Action href="/work">All work</Action></div>
       </div>
     </main>
     <Footer showInvite={false} />

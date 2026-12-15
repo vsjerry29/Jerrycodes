@@ -1,54 +1,37 @@
 import Image from "next/image";
-import Link from "next/link";
-import { Action, Arrow } from "./controls";
-import { Shot } from "./shot";
-import { featured, type Project } from "../projects";
-
-export function CaptionTitle({ project }: { project: Project }) {
-  const [title, subtitle] = project.name.split(" — ");
-  return <>{title}{subtitle && <span className="edition-subtitle"><span className="edition-title-dash"> — </span>{subtitle}</span>}</>;
-}
-
-export function WorkExhibition() {
-  return <section className="edition-work" id="selected" aria-labelledby="selected-title">
-    <div className="frame edition-work-head">
-      <h2 id="selected-title" className="edition-display"><span data-edition-type>Selected</span><span>work</span></h2>
-      <Action href="/work" direction="right">View the archive</Action>
-    </div>
-    <div className="edition-exhibits">
-      {featured.map((project, index) => (
-        <article key={project.slug} className={`edition-exhibit edition-exhibit--${project.slug}`}>
-          <Link className="edition-exhibit-link" href={`/work/${project.slug}`}>
-            <div className="edition-exhibit-media">
-              <div data-edition-image>
-                <Shot project={project} sizes={index === 0 ? "100vw" : "(max-width: 700px) 92vw, 77vw"} decorative />
-              </div>
-            </div>
-            <div className="edition-exhibit-caption">
-              <div><h3><CaptionTitle project={project} /></h3><p>{project.category}</p></div>
-              <span className="action-ring"><Arrow /></span>
-            </div>
-          </Link>
-        </article>
-      ))}
-    </div>
-  </section>;
-}
+import { Action } from "./controls";
+import { projects } from "../projects";
 
 export function AboutSpread({ standalone = false }: { standalone?: boolean }) {
   const Heading = standalone ? "h1" : "h2";
-  return <section className="edition-studio" aria-labelledby="studio-title">
-    <div className="frame edition-studio-inner">
-      <Heading className="edition-display" id="studio-title"><span>The</span> <span>studio.</span></Heading>
-      <div className="edition-studio-image">
-        <Image src="/studio/optical-bench.webp" width={1440} height={900} alt="" sizes="(max-width: 700px) 94vw, 66vw" />
-      </div>
-      <div className="edition-studio-copy">
-        <p>I’m Suriya. I design and build interactive websites, from the first visual prototype through launch.</p>
-        {standalone
-          ? <p>I build with real content early so typography, motion, and performance decisions hold up on actual devices. The final experience is tested with keyboard navigation and reduced motion.</p>
-          : <Action href="/studio" direction="right">About JerryCodes</Action>}
-      </div>
+  return <section className="studio-editorial" aria-labelledby="studio-title">
+    <div className="frame studio-editorial-copy">
+      <Heading id="studio-title">The studio</Heading>
+      <p>We design and build websites for projects that need a clear point of view. We work from the first prototype through launch, bringing visual direction, motion and frontend engineering together.</p>
+      {!standalone && <Action href="/studio">About the studio</Action>}
+    </div>
+    <Image src="/studio/optical-bench.webp" width={1600} height={900} alt="" sizes="(max-width: 700px) 95vw, 62vw" />
+  </section>;
+}
+
+const stages = [
+  ["Discovery", "Identify what visitors should be able to do and what content they need."],
+  ["Design", "Set the visual rhythm and prototype the interactions that affect the experience."],
+  ["Development", "Build with real content and connect the tools the site needs."],
+  ["Refinement", "Test the motion, layout, and accessibility on different devices."],
+  ["Launch", "Verify live routes, metadata, and forms before handover."],
+] as const;
+
+export function ProcessNarrative({ standalone = false }: { standalone?: boolean }) {
+  const illustration = projects.find(({ slug }) => slug === "auroville")!;
+  return <section className="process-narrative master-light" aria-labelledby={standalone ? "studio-process" : "home-process"}>
+    <div className="frame">
+      <h2 id={standalone ? "studio-process" : "home-process"}>Process</h2>
+      <figure>
+        <Image src={illustration.interiorImage} width={1440} height={900} alt="Hand-drawn architectural study in the Auroville site" sizes="(max-width: 700px) 92vw, 56vw" />
+        <figcaption>Auroville</figcaption>
+      </figure>
+      <ol>{stages.map(([title, description]) => <li key={title}><h3>{title}</h3><p>{description}</p></li>)}</ol>
     </div>
   </section>;
 }

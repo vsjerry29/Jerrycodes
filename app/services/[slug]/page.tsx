@@ -47,7 +47,7 @@ export default async function ServicePage({ params }: Props) {
       <div className="frame edition-other">
         <h2>Other services</h2>
         <nav aria-label="Other services">
-          {services.filter((item) => item.slug !== slug).map((item) => <Link key={item.slug} href={`/services/${item.slug}`}>{item.title}</Link>)}
+          {services.filter((item) => item.slug !== slug).map((item) => <Link key={item.slug} href={`/services/${item.slug}`}><span className="link-label">{item.title}</span></Link>)}
         </nav>
       </div>
     </main>

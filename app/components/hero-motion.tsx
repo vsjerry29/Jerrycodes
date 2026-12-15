@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
-import { planes, pointerPlane, stepSpring } from "./hero-parallax";
+import { planes } from "./hero-parallax";
 
 function dust(canvas: HTMLCanvasElement) {
   const context = canvas.getContext("2d");
@@ -21,6 +21,21 @@ function dust(canvas: HTMLCanvasElement) {
   });
   let width = 0;
   let height = 0;
+  let last = 0;
+  const draw = (time: number, force = false) => {
+    if (!force && time - last < 0.031) return;
+    last = time;
+    context.clearRect(0, 0, width, height);
+    context.fillStyle = "#bdbdbd";
+    for (const mote of motes) {
+      const x = width * (0.5 + mote.x * 0.48) + Math.sin(time * mote.speed * 1.35 + mote.phase) * 10;
+      const y = height * (0.48 + mote.y * 0.45) + Math.cos(time * mote.speed * 1.15 + mote.phase) * 12;
+      context.globalAlpha = mote.opacity * (0.76 + 0.24 * Math.sin(time * .45 + mote.phase));
+      context.beginPath();
+      context.arc(x, y, mote.radius, 0, Math.PI * 2);
+      context.fill();
+    }
+  };
   const resize = () => {
     const ratio = Math.min(window.devicePixelRatio, 1.5);
     width = canvas.clientWidth;
@@ -28,27 +43,14 @@ function dust(canvas: HTMLCanvasElement) {
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    draw(last, true);
   };
   resize();
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
 
-  let last = 0;
   return {
-    draw(time: number) {
-      if (time - last < 0.031) return;
-      last = time;
-      context.clearRect(0, 0, width, height);
-      context.fillStyle = "#bdbdbd";
-      for (const mote of motes) {
-        const x = width * (0.5 + mote.x * 0.48) + Math.sin(time * mote.speed + mote.phase) * 7;
-        const y = height * (0.48 + mote.y * 0.45) + Math.cos(time * mote.speed * 0.83 + mote.phase) * 9;
-        context.globalAlpha = mote.opacity * (0.76 + 0.24 * Math.sin(time * .45 + mote.phase));
-        context.beginPath();
-        context.arc(x, y, mote.radius, 0, Math.PI * 2);
-        context.fill();
-      }
-    },
+    draw,
     stop() {
       observer.disconnect();
       context.clearRect(0, 0, width, height);
@@ -66,60 +68,76 @@ export function HeroMotion({ children }: { children: ReactNode }) {
     media.add({
       animation: "(prefers-reduced-motion: no-preference)",
       pointer: "(pointer: fine) and (hover: hover)",
-      compact: "(max-width: 680px)",
+      reduced: "(prefers-reduced-motion: reduce)",
     }, ({ conditions }) => {
-      if (!conditions?.animation) return;
-      const amount = conditions.compact ? 0.42 : 1;
+      const canvas = scene.querySelector<HTMLCanvasElement>("canvas");
+      const field = canvas && dust(canvas);
+      if (!conditions?.animation) return () => field?.stop();
       const panels = gsap.utils.toArray<HTMLElement>("[data-panel]", scene).map((panel, index) => ({
-        panel,
-        plane: planes[index],
+        depth: gsap.utils.mapRange(-112, 89, .8, 1.2, planes[index].depth),
         pointer: panel.querySelector<HTMLElement>(".spatial-pointer")!,
-        x: { position: 0, velocity: 0 },
-        y: { position: 0, velocity: 0 },
-        anchorX: 0,
-        anchorY: 0,
+        image: panel.querySelector<HTMLImageElement>(".spatial-image img")!,
       }));
       let time = 0;
       let visible = false;
       let targetX = 0;
       let targetY = 0;
-      const canvas = scene.querySelector<HTMLCanvasElement>("canvas");
-      const field = canvas && dust(canvas);
-      const measure = () => {
-        for (const item of panels) {
-          item.anchorX = (item.panel.offsetLeft + item.panel.offsetWidth / 2) / scene.clientWidth * 2 - 1;
-          item.anchorY = (item.panel.offsetTop + item.panel.offsetHeight / 2) / scene.clientHeight * 2 - 1;
-        }
-      };
-      measure();
-      const resize = new ResizeObserver(measure);
-      resize.observe(scene);
-
+      let currentX = 0;
+      let currentY = 0;
+      let intentX = 0;
+      let intentY = 0;
+      let glassX = 0;
+      let glassY = 0;
+      let framesMoved = false;
+      const settleValue = (value: number, target: number, gain: number) =>
+        Math.abs(target - value) < .001 ? target : value + (target - value) * gain;
       const tick = (_time: number, elapsed: number) => {
         const dt = Math.min(0.05, elapsed / 1000);
         time += dt;
-        for (const { pointer, plane, x, y, anchorX, anchorY } of panels) {
-          if (!conditions.pointer) continue;
-          if (x.position === targetX && y.position === targetY && !x.velocity && !y.velocity) continue;
-          const frequency = 8.6 + (plane.depth + 112) * 0.017;
-          const nx = stepSpring(x, targetX, dt, frequency, 0.87);
-          const ny = stepSpring(y, targetY, dt, frequency * 0.94, 0.89);
-          pointer.style.transform = pointerPlane(plane, nx, ny, anchorX, anchorY, amount);
+        if (conditions.pointer && (framesMoved || targetX || targetY)) {
+          const inputGain = 1 - Math.exp(-23 * dt);
+          const bodyGain = 1 - Math.exp(-12 * dt);
+          const glassGain = 1 - Math.exp(-17 * dt);
+          intentX = settleValue(intentX, targetX, inputGain);
+          intentY = settleValue(intentY, targetY, inputGain);
+          currentX = settleValue(currentX, intentX, bodyGain);
+          currentY = settleValue(currentY, intentY, bodyGain);
+          glassX = settleValue(glassX, (intentX - currentX) * 5 + currentX * .45, glassGain);
+          glassY = settleValue(glassY, (intentY - currentY) * 5 + currentY * .45, glassGain);
+          const moving = targetX !== currentX || targetY !== currentY
+            || Math.abs(glassX - currentX * .45) > .001 || Math.abs(glassY - currentY * .45) > .001;
+          if (moving || framesMoved) for (const { pointer, image, depth } of panels) {
+            pointer.style.transform = currentX || currentY
+              ? `translate3d(${(currentX * 31 * depth).toFixed(3)}px,${(currentY * 22 * depth).toFixed(3)}px,0)`
+              : "";
+            const drift = Math.min(1, Math.hypot(glassX, glassY));
+            image.style.transform = drift ? `translate3d(${(-glassX * 2.6).toFixed(2)}%,${(-glassY * 2.35).toFixed(2)}%,0) scale(${(1 + drift * .059).toFixed(4)})` : "";
+          }
+          framesMoved = moving;
         }
         field?.draw(time);
       };
 
+      const settle = () => { targetX = 0; targetY = 0; };
+      let pointerY: number | undefined;
+      const checkBoundary = () => {
+        const rect = scene.getBoundingClientRect();
+        if (pointerY !== undefined && (pointerY < rect.top || pointerY > rect.bottom)) settle();
+      };
       const move = (event: PointerEvent) => {
         if (!visible || event.pointerType !== "mouse") return;
-        targetX = gsap.utils.clamp(-1, 1, event.clientX / innerWidth * 2 - 1);
-        targetY = gsap.utils.clamp(-1, 1, event.clientY / innerHeight * 2 - 1);
+        const rect = scene.getBoundingClientRect();
+        pointerY = event.clientY;
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return settle();
+        targetX = gsap.utils.clamp(-1, 1, (event.clientX - rect.left) / rect.width * 2 - 1);
+        targetY = gsap.utils.clamp(-1, 1, (event.clientY - rect.top) / rect.height * 2 - 1);
       };
-      const settle = () => { targetX = 0; targetY = 0; };
       const leave = (event: PointerEvent) => { if (!event.relatedTarget) settle(); };
       if (conditions.pointer) {
         window.addEventListener("pointermove", move, { passive: true });
         window.addEventListener("pointerout", leave);
         window.addEventListener("blur", settle);
+        window.addEventListener("scroll", checkBoundary, { passive: true });
       }
       const active = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
@@ -132,14 +150,15 @@ export function HeroMotion({ children }: { children: ReactNode }) {
       active.observe(scene);
       return () => {
         active.disconnect();
-        resize.disconnect();
         window.removeEventListener("pointermove", move);
         window.removeEventListener("pointerout", leave);
         window.removeEventListener("blur", settle);
+        window.removeEventListener("scroll", checkBoundary);
         gsap.ticker.remove(tick);
         field?.stop();
-        for (const { pointer } of panels) {
+        for (const { pointer, image } of panels) {
           pointer.style.removeProperty("transform");
+          image.style.removeProperty("transform");
         }
       };
     });

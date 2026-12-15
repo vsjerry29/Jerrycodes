@@ -1,52 +1,42 @@
 [
   {
     "name": "Auroville — A Place Still Becoming",
-    "description": "An immersive interactive website blending hand-drawn illustrations, bold editorial typography, cinematic scroll animations, and an interactive atlas to explore Auroville through visual storytelling.",
+    "description": "An illustrated account of Auroville, told through scroll-driven chapters and an interactive atlas of its landmarks.",
     "url": "https://auroville-teal.vercel.app/"
   },
   {
     "name": "A Day on Earth",
-    "description": "An immersive digital experience exploring Earth's 24-hour cycle through cinematic landscapes, scroll-driven storytelling, dynamic day-to-night transitions, and an interactive timeline.",
+    "description": "A scroll-driven film that follows Earth through one day. An interactive timeline lets visitors move between daylight, dusk and night.",
     "url": "https://24hours-dawn.vercel.app/"
   },
   {
     "name": "Auro Perfect Vision",
-    "description": "A modern eye wellness and therapy booking platform featuring holistic vision care programmes, personalized therapy sessions, retreats, and a seamless online appointment experience.",
+    "description": "An eye wellness site where visitors can compare therapy programmes, explore retreats and book an appointment.",
     "url": "https://auroperfectvision.com/"
   },
   {
     "name": "IRIS",
-    "description": "An immersive iris photography website featuring detailed 3D visuals, interactive animations, cinematic transitions, and a premium user experience.",
+    "description": "A showcase for iris photography that uses WebGL to bring the detail and colour of the eye into view.",
     "url": "https://irisique.vercel.app/"
   },
   {
     "name": "PSalt Studios",
-    "description": "A creative studio website built around its work, services, and visual identity with a responsive layout.",
+    "description": "A responsive portfolio and service site for PSalt Studios, built around the studio’s visual identity and project photography.",
     "url": "https://psaltstudios.com/"
   },
   {
     "name": "Little Orbit",
-    "description": "An immersive 3D plush toy website featuring interactive characters, real-time customization, playful animations, and a dreamy cosmic experience.",
+    "description": "A 3D storefront where visitors can explore a collection of plush characters and customise their own before buying.",
     "url": "https://little-orbit-liart.vercel.app/"
   },
   {
     "name": "Duffy Boats",
-    "description": "A responsive website focused on presenting the brand, boats, products, and information through a visual web experience.",
+    "description": "A responsive marine website that brings Duffy’s fleet and product information together through large-format photography.",
     "url": "https://duffyboats.com/"
   },
   {
-    "name": "Mother Glory",
-    "description": "A React-based website with a modern interface and responsive layouts designed around the brand and its content.",
-    "url": "https://www.motherglory.com/"
-  },
-  {
-    "name": "Patel Public School",
-    "description": "A school website built to present the institution, academics, facilities, activities, and admission information.",
-    "url": "https://patelpublicschool.com/"
-  },
-  {
     "name": "Red Key Realtors",
-    "description": "A real estate website designed to present properties and company information through a structured and responsive interface.",
+    "description": "A real estate website where visitors can browse properties and find information about the agency.",
     "url": "https://www.redkeyrealtors.com/"
   }
 ]

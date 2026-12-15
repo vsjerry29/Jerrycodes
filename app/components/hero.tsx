@@ -33,7 +33,7 @@ export function Hero() {
       </div>
       <div className={`spatial-copy ${spatialDisplay.variable}`}>
         <h1 id="home-title">JerryCodes</h1>
-        <p>Creative websites and immersive digital experiences{" "}<br className="spatial-copy-break" />built to move beyond the ordinary.</p>
+        <p>We design and build websites, interactive experiences{" "}<br className="spatial-copy-break" />and custom web applications.</p>
       </div>
     </HeroMotion>
   );

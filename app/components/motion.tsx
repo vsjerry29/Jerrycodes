@@ -44,17 +44,6 @@ export function Motion({ children }: { children: ReactNode }) {
           clipPath: "inset(0% 0 0)", y: 0, duration: 0.38, ease: "power2.out", clearProps: "clipPath,transform",
         });
       }
-      current.querySelectorAll("[data-edition-image]").forEach((image) => {
-        gsap.fromTo(image, { clipPath: "inset(0 8% 0 0)" }, {
-          clipPath: "inset(0 0% 0 0)", ease: "none",
-          scrollTrigger: { trigger: image, start: "top bottom", end: "top 72%", scrub: true },
-        });
-      });
-      const workTitle = current.querySelector("[data-edition-type]");
-      if (workTitle) gsap.from(workTitle, {
-        x: 25, ease: "none",
-        scrollTrigger: { trigger: workTitle, start: "top bottom", end: "top 64%", scrub: true },
-      });
     });
 
     return () => motion.revert();

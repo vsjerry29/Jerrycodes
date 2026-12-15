@@ -32,20 +32,20 @@ export function EnquiryForm() {
         attempt.current = null;
       }
     } catch {
-      setStatus("Your message could not be sent. Try again or use the email link.");
+      setStatus("We couldn’t send your enquiry. Please try again.");
     } finally {
       busy.current = false;
       setPending(false);
     }
   }
 
-  return <form className="enquiry-form" onSubmit={submit} aria-busy={pending}>
+  return <form id="enquiry-form" className="enquiry-form" onSubmit={submit} aria-busy={pending} tabIndex={-1}>
     <label> Name <input name="name" autoComplete="name" required minLength={2} maxLength={100} /></label>
     <label> Email <input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
     <label> Phone (optional) <input name="phone" type="tel" autoComplete="tel" maxLength={35} /></label>
     <label> Project description <textarea name="description" required minLength={20} maxLength={2500} rows={5} /></label>
     <div hidden><label>Company website<input name="company" tabIndex={-1} autoComplete="off" /></label></div>
-    <button className="bracket enquiry-submit" disabled={pending} type="submit">{pending ? "Sending…" : "Send enquiry"}<Arrow /></button>
+    <button className="text-control enquiry-submit" disabled={pending} type="submit"><span className="link-label">{pending ? "Sending…" : "Send enquiry"}</span><Arrow direction="right" /></button>
     <p className="enquiry-status" role="status">{status}</p>
   </form>;
 }

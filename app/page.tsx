@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { WorkExhibition, AboutSpread } from "./components/edition";
+import { SelectedWorks } from "./components/selected-works";
+import { featured } from "./projects";
+import { AdvantagesSequence, EdgeSequence } from "./components/closing-sequence";
 import { ServicesIndex } from "./services/index";
 import { Footer } from "./components/footer";
 import { Hero } from "./components/hero";
@@ -11,9 +13,10 @@ export default function Home() {
   return <>
     <main id="main" tabIndex={-1}>
       <Hero />
-      <WorkExhibition />
-      <AboutSpread />
+      <SelectedWorks projects={featured} />
       <ServicesIndex />
+      <EdgeSequence />
+      <AdvantagesSequence />
       <ContactSection />
     </main>
     <Footer showInvite={false} />
